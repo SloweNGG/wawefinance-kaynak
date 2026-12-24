@@ -72,7 +72,9 @@ def derle(calisma, kopya, surum):
          '--include-package=comtypes', '--include-package=pywinauto', '--include-package=keyring.backends',
          '--include-distribution-metadata=keyring', '--include-package=pypdf',
          '--company-name=WaweFinance', '--product-name=WaweFinance for DIA', '--file-version=' + surum, '--product-version=' + surum,
-         '--nofollow-import-to=pytest,setuptools,pip,*.tests,*.unittests']
+         # comtypes.gen gömülmez: derleyen bilgisayara özgüdür, sürüm tutmazsa DİA pencereleri okunamaz.
+         # Program onu çalıştığı bilgisayarda kendisi oluşturur.
+         '--nofollow-import-to=pytest,setuptools,pip,*.tests,*.unittests,*.test,comtypes.gen.*']
     k += ['--include-module=' + m for m in moduller]
     k += ['--include-data-files=%s=%s' % (os.path.join(kopya, v), v) for v in VERI]
     kod = subprocess.run(k + [os.path.join(kopya, 'uygulama.py')], cwd=kopya).returncode
