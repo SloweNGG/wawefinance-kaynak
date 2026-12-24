@@ -266,8 +266,14 @@ def guncelle_dugmesi():
     if not onay('Yeni sürüm var: %s (sizdeki %s)\n\n%s\n\nİndirilip kurulsun mu? Program kapanıp yeniden açılır; kayıtlarınız ve ayarlarınız silinmez.'
                 % (v['surum'], guncelle.SURUM, v['not']), 'Güncelleme', True):
         return
-    guncelle.hazirla(v)
+    ui_js('guncellemeIniyor(0)')
+    try:
+        guncelle.hazirla(v, lambda y: ui_js('guncellemeIniyor(%d)' % y))
+    except Exception:
+        ui_js('guncellemeIniyor(-1);guncellemeVar(%s)' % j(v['surum']))
+        raise
     if not UI['kuyruk'].empty():
+        ui_js('guncellemeIniyor(-1);guncellemeVar(%s)' % j(v['surum']))
         bilgi_ver('Bu sırada yeni bir iş geldi; güncelleme yapılmadı. İş bitince yeniden deneyin.', 'Güncelleme')
         return
     guncelle.degistir_baslat(v['surum'])

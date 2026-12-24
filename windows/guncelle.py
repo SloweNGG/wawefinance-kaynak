@@ -127,15 +127,28 @@ def paketi_ac(zip_yolu, beklenen_sha, surum, hedef):
         ortak.hata('Güncelleme paketi eksik; hiçbir şey değişmedi.')
 
 
-def hazirla(v):
-    """İndirir ve <klasör>.yeni içine açar"""
+def _indir(r, f, ilerleme):
+    toplam, inen, son = int(r.headers.get('Content-Length') or 0), 0, -1
+    for p in iter(lambda: r.read(1 << 18), b''):
+        f.write(p)
+        inen += len(p)
+        yuzde = min(100, inen * 100 // toplam) if toplam else 0
+        if ilerleme and yuzde != son:
+            son = yuzde
+            ilerleme(yuzde)
+
+
+def hazirla(v, ilerleme=None):
+    """İndirir ve <klasör>.yeni içine açar; ilerleme(yüzde) indirme sürerken çağrılır"""
     zip_yolu = ortak.yol('guncelleme.zip')
     try:
         with _ac(v['sha'], 'application/octet-stream') as r:
             sha = r.read(200).decode('ascii', 'replace').split()[0].lower()
         with _ac(v['zip'], 'application/octet-stream', 60) as r, open(zip_yolu, 'wb') as f:
-            shutil.copyfileobj(r, f, 1 << 20)
+            _indir(r, f, ilerleme)
         paketi_ac(zip_yolu, sha, v['surum'], klasor() + '.yeni')
+    except OSError as e:
+        ortak.hata('Güncelleme indirilemedi, hiçbir şey değişmedi. İnterneti kontrol edip yeniden deneyin. (%s)' % e)
     finally:
         try:
             os.remove(zip_yolu)
