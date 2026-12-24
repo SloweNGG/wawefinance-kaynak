@@ -4,6 +4,7 @@
 # Kurulum: zip indirilir, SHA-256'sı denetlenir, yan klasöre açılır; program kapanınca klasörler yer değiştirir. Yeni sürüm
 # açıldığını bildirmezse eskisi geri konur (<klasör>.eski).
 import hashlib
+import http.client
 import json
 import os
 import re
@@ -22,6 +23,7 @@ DEPO = 'SloweNGG/wawefinance-kaynak'
 API = 'https://api.github.com/repos/' + DEPO
 EXE_ADI = 'WaweFinance.exe'
 ARA = 6 * 3600          # yeni sürüme kaç saniyede bir bakılır
+DENEME = 6              # indirme üst üste kaç kez hiç ilerlemezse vazgeçilir
 DURUM = {'son': 0.0, 'yeni': ''}
 
 
@@ -54,11 +56,14 @@ class _Yonlendirme(urllib.request.HTTPRedirectHandler):
         return y
 
 
-def _ac(url, tur='application/vnd.github+json', sure=20):
+def _ac(url, tur='application/vnd.github+json', sure=20, bas=None):
+    """bas verilirse dosya o bayttan istenir; geçici ağ hataları o zaman olduğu gibi yükselir (_indir yeniden dener)"""
     if not url.startswith(API + '/'):
         ortak.hata('Güncelleme adresi beklenmedik')
     i = urllib.request.Request(url, headers={'Accept': tur, 'User-Agent': 'WaweFinance',
                                              'Authorization': 'Bearer ' + (ortak.sifre_oku(ortak.GH_SERVIS, 'anahtar') or '')})
+    if bas:
+        i.add_header('Range', 'bytes=%d-' % bas)
     try:
         return urllib.request.build_opener(_Yonlendirme).open(i, timeout=sure)
     except urllib.error.HTTPError as e:
@@ -66,8 +71,12 @@ def _ac(url, tur='application/vnd.github+json', sure=20):
             ortak.hata('GitHub anahtarı kabul edilmedi (süresi dolmuş olabilir). Yenisini oluşturup yeniden girin.')
         if e.code in (403, 404):
             ortak.hata('Güncelleme okunamadı (%s): henüz sürüm yok ya da anahtarın bu depoyu okuma izni yok.' % e.code)
+        if bas is not None and e.code >= 500:
+            raise
         ortak.hata('GitHub hatası: %s' % e.code)
     except OSError as e:
+        if bas is not None:
+            raise
         ortak.hata('GitHub\'a bağlanılamadı: %s' % getattr(e, 'reason', e))
 
 
@@ -127,15 +136,36 @@ def paketi_ac(zip_yolu, beklenen_sha, surum, hedef):
         ortak.hata('Güncelleme paketi eksik; hiçbir şey değişmedi.')
 
 
-def _indir(r, f, ilerleme):
-    toplam, inen, son = int(r.headers.get('Content-Length') or 0), 0, -1
-    for p in iter(lambda: r.read(1 << 18), b''):
-        f.write(p)
-        inen += len(p)
-        yuzde = min(100, inen * 100 // toplam) if toplam else 0
-        if ilerleme and yuzde != son:
-            son = yuzde
-            ilerleme(yuzde)
+def _indir(url, yol, ilerleme=None, ara=3):
+    """Bağlantı kopar ya da 30 sn susarsa kaldığı yerden sürer; üst üste DENEME kez hiç ilerlemezse vazgeçer"""
+    inen, toplam, son, bos = 0, 0, -1, 0
+    with open(yol, 'wb') as f:
+        while True:
+            once, neden = inen, 'bağlantı yarıda kesildi'
+            try:
+                with _ac(url, 'application/octet-stream', 30, inen) as r:
+                    if inen and r.status != 206:      # sunucu baştan gönderiyor
+                        inen = 0
+                    elif inen and not str(r.headers.get('Content-Range') or '').startswith('bytes %d-' % inen):
+                        ortak.hata('Güncelleme indirilemedi: sunucu beklenmedik bir parça gönderdi. Hiçbir şey değişmedi.')
+                    f.seek(inen)
+                    f.truncate()
+                    toplam = inen + int(r.headers.get('Content-Length') or 0)
+                    for p in iter(lambda: r.read1(1 << 16), b''):
+                        f.write(p)
+                        inen += len(p)
+                        yuzde = min(100, inen * 100 // toplam) if toplam else 0
+                        if ilerleme and yuzde > son:
+                            son = yuzde
+                            ilerleme(yuzde)
+                if inen >= toplam:
+                    return
+            except (OSError, http.client.HTTPException) as e:
+                neden = e
+            bos = 0 if inen > once else bos + 1
+            if bos >= DENEME:
+                raise OSError(neden)
+            time.sleep(ara)
 
 
 def hazirla(v, ilerleme=None):
@@ -144,8 +174,7 @@ def hazirla(v, ilerleme=None):
     try:
         with _ac(v['sha'], 'application/octet-stream') as r:
             sha = r.read(200).decode('ascii', 'replace').split()[0].lower()
-        with _ac(v['zip'], 'application/octet-stream', 60) as r, open(zip_yolu, 'wb') as f:
-            _indir(r, f, ilerleme)
+        _indir(v['zip'], zip_yolu, ilerleme)
         paketi_ac(zip_yolu, sha, v['surum'], klasor() + '.yeni')
     except OSError as e:
         ortak.hata('Güncelleme indirilemedi, hiçbir şey değişmedi. İnterneti kontrol edip yeniden deneyin. (%s)' % e)
