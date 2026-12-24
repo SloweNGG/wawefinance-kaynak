@@ -240,8 +240,46 @@ def pazar_ayarlari(pazar):
         return
     bilgi_ver(p['ad'] + " bilgileri Windows Kimlik Bilgisi Yöneticisi'ne kaydedildi." if kayit else 'Değişiklik yapılmadı.')
     # Appwrite anahtarı için ayrı düğme yok (arayüz Mac'tekinin aynısı): eksikse pazaryeri ayarlarından sonra sorulur
-    if pazar != 'aw' and not ortak.sifre_oku(ortak.AW_SERVIS, 'anahtar'):
+    if pazar not in ('aw', 'gh') and not ortak.sifre_oku(ortak.AW_SERVIS, 'anahtar'):
         pazar_ayarlari('aw')
+
+
+# ---------- güncelleme (24.12.2026) ----------
+def guncelle_dugmesi():
+    import guncelle
+    if not guncelle.exe_mi():
+        bilgi_ver('Güncelleme yalnız EXE sürümünde çalışır (şu an kaynaktan açık).', 'Güncelleme')
+        return
+    if not ortak.sifre_oku(ortak.GH_SERVIS, 'anahtar'):
+        pazar_ayarlari('gh')
+        if not ortak.sifre_oku(ortak.GH_SERVIS, 'anahtar'):
+            return
+    try:
+        v = guncelle.son_surum()
+    except ortak.Hata as e:
+        if onay('%s\n\nGitHub anahtarını yeniden girmek ister misiniz?' % e, 'Güncelleme', True):
+            pazar_ayarlari('gh')
+        return
+    if not guncelle.yeni_mi(v['surum']):
+        bilgi_ver('Program güncel (sürüm %s).' % guncelle.SURUM, 'Güncelleme')
+        return
+    if not onay('Yeni sürüm var: %s (sizdeki %s)\n\n%s\n\nİndirilip kurulsun mu? Program kapanıp yeniden açılır; kayıtlarınız ve ayarlarınız silinmez.'
+                % (v['surum'], guncelle.SURUM, v['not']), 'Güncelleme', True):
+        return
+    guncelle.hazirla(v)
+    if not UI['kuyruk'].empty():
+        bilgi_ver('Bu sırada yeni bir iş geldi; güncelleme yapılmadı. İş bitince yeniden deneyin.', 'Güncelleme')
+        return
+    guncelle.degistir_baslat(v['surum'])
+    UI['win'].destroy()
+
+
+def guncelleme_yokla():
+    import guncelle
+    v = guncelle.bosta_yokla()
+    if v:
+        ui_js('guncellemeVar(%s)' % j(v))
+        ortak.telegram('🔄 WaweFinance için yeni sürüm var: %s. Programda "Güncelle"ye basın.' % v)
 
 
 # ---------- sipariş listesi işlemleri ----------
@@ -1831,6 +1869,8 @@ def komut(m):
         ortak.tercih_kaydet(m.get('anahtar'), m.get('deger'))
     elif cmd == 'ayar':
         pazar_ayarlari(m.get('pazar'))
+    elif cmd == 'guncelle':
+        guncelle_dugmesi()
     elif cmd == 'excel':
         bilgi_ver('Excel şablonu henüz tanımlı değil. Şimdilik "Metin yapıştır" ile devam edin.')
     elif cmd == 'metin':
@@ -1852,6 +1892,7 @@ def isci():
             m = UI['kuyruk'].get(timeout=1)
         except queue.Empty:
             s(ortak.appwrite_sira_kontrol)
+            s(guncelleme_yokla)
             continue
         UI['mesgul'] = m.get('cmd')   # Telegram /durum ve /closepc (kesim sürerken kapatılmaz) için
         UI['uzak'] = bool(m.get('uzak'))   # Telegram'dan / siteden geldiyse bilgisayarda pencere açılmaz (bilgi_ver / onay)
@@ -1887,6 +1928,11 @@ def basladi():
     except Exception:
         pass   # pywinauto yoksa yalnızca DİA'ya dokunmayan işler çalışır; kesimde hata verir
     threading.Thread(target=isci, daemon=True).start()
+    try:
+        import guncelle
+        guncelle.acildi()
+    except Exception:
+        pass
     try:   # Telegram komutları (01.12.2026, 02.12.2026 kesim kontrolü) — yalnız kayıtlı sohbetten
         import telegram_komut
         import dia_ekran as de_

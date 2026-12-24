@@ -1,0 +1,65 @@
+# Yeni WaweFinance.exe sürümü üretir.
+# Kullanım: GitHub'da Actions → "EXE üret" → Run workflow → sürüm numarası (ör. 1.0.2)
+name: EXE üret
+
+on:
+  workflow_dispatch:
+    inputs:
+      surum:
+        description: 'Sürüm numarası (ör. 1.0.2)'
+        required: true
+      aciklama:
+        description: 'Ne değişti? (programda görünür)'
+        required: false
+
+permissions:
+  contents: write
+
+concurrency: exe
+
+jobs:
+  exe:
+    runs-on: windows-latest
+    timeout-minutes: 120
+    env:
+      SURUM: ${{ inputs.surum }}
+      ACIKLAMA: ${{ inputs.aciklama }}
+      GH_TOKEN: ${{ github.token }}
+      PYTHONUTF8: '1'
+    defaults:
+      run:
+        shell: pwsh
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Sürüm numarasını denetle
+        run: |
+          if ($env:SURUM -notmatch '^\d+\.\d+\.\d+$') { throw "Sürüm 1.0.2 biçiminde olmalı" }
+          $son = gh release list --repo $env:GITHUB_REPOSITORY --limit 50 --json tagName --jq '.[].tagName'
+          foreach ($s in $son) { if ($s -match '^v(\d+\.\d+\.\d+)$' -and [version]$Matches[1] -ge [version]$env:SURUM) { throw "Yeni sürüm $s sürümünden büyük olmalı" } }
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.14'
+
+      - name: Paketleri kur
+        run: python -m pip install -r exe/gereksinimler-exe.txt
+
+      - name: EXE üret
+        run: python exe/exe_yap.py "$env:RUNNER_TEMP/is" --surum $env:SURUM
+
+      - name: Açılışı dene ve paketle
+        run: |
+          $d = "$env:RUNNER_TEMP/is/uygulama.dist"
+          $p = Start-Process "$d/WaweFinance.exe" -ArgumentList '--betik', 'kesif.py', 'pencereler' -Wait -PassThru -RedirectStandardOutput cikti.txt -RedirectStandardError hata.txt
+          Get-Content cikti.txt, hata.txt
+          if ($p.ExitCode -ne 0) { throw "EXE çalışmadı: $($p.ExitCode)" }
+          if ((Get-Content "$d/surum.txt" -Raw).Trim() -ne $env:SURUM) { throw "surum.txt yanlış" }
+          Compress-Archive "$d/*" WaweFinance.zip
+          (Get-FileHash WaweFinance.zip -Algorithm SHA256).Hash.ToLower() | Out-File WaweFinance.zip.sha256 -Encoding ascii
+
+      - name: Sürümü yayınla (gizli depoda)
+        run: |
+          $not = if ($env:ACIKLAMA) { $env:ACIKLAMA } else { "WaweFinance $env:SURUM" }
+          gh release create "v$env:SURUM" WaweFinance.zip WaweFinance.zip.sha256 --repo $env:GITHUB_REPOSITORY --target $env:GITHUB_SHA --title "WaweFinance $env:SURUM" --notes $not
+          if ($LASTEXITCODE) { throw "Sürüm yayınlanamadı" }
