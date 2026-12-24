@@ -1,0 +1,5 @@
+pywebview>=5.0
+pywinauto>=0.6.8
+comtypes>=1.2
+keyring>=24.0
+Pillow>=10.0

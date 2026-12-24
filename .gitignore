@@ -1,0 +1,22 @@
+# Müşteri ve fatura kayıtları: depoya girmez
+/veri/
+/Not*.txt
+*.pdf
+kesilenler*.json
+yazdirilanlar.json
+kontrol.json
+earsiv_pdf.json
+hb_bekleyen.json
+
+# Eski sohbet dökümü ve taşıma notu (içinde müşteri bilgisi olabilir)
+*.zip
+/WINDOWS_TASIMA.md
+
+# Yerel ayar ve geçici dosyalar
+/.claude/
+/windows/appwrite_sira/
+__pycache__/
+*.pyc
+*.kilit
+*.log
+.env

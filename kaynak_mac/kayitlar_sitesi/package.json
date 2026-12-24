@@ -1,0 +1,11 @@
+{
+  "name": "wawefinance-for-dia",
+  "private": true,
+  "description": "WaweFinance for DİA kayıt sayfası. Yerelde: npm run dev. Canlı adres: https://dia-fatura.appwrite.network (Appwrite Sites, site \"kayitlar\").",
+  "scripts": {
+    "dev": "vite --open"
+  },
+  "devDependencies": {
+    "vite": "8.3.4"
+  }
+}

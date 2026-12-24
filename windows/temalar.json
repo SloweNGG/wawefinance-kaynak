@@ -1,0 +1,24 @@
+{
+ "tonlar": {
+  "siyah": "koyu",
+  "gecemavi": "koyu",
+  "okyanus": "koyu",
+  "gunbatimi": "koyu",
+  "orman": "koyu",
+  "dag": "koyu",
+  "sehir": "koyu",
+  "aurora": "acik",
+  "beyaz": "acik"
+ },
+ "adlar": {
+  "siyah": "Siyah",
+  "gecemavi": "Gece",
+  "okyanus": "Okyanus",
+  "gunbatimi": "Gün batımı",
+  "orman": "Orman",
+  "dag": "Dağ",
+  "sehir": "Şehir",
+  "aurora": "Aurora",
+  "beyaz": "Beyaz"
+ }
+}

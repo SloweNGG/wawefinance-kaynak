@@ -1,0 +1,49 @@
+{
+ "_not": "DİA ekran noktaları. Değerler DİA ANA PENCERESİNİN sol üst köşesine göre piksel (x, y). Windows'ta ölçülmedi: kesif.py ile ölçülür, ölçülenler %APPDATA%\\DIA Fatura\\noktalar.json'a yazılır ve bu dosyadakilerin üstüne geçer. Hepsi ölçülünce 'python kesif.py olculdu' ile olculdu=true yapılır; o zamana kadar uygulama fatura kesmez. 'mac' bölümü yalnızca fikir vermek için: Mac'te DİA tam ekran 1710x988 iken ölçülen değerler.",
+ "diaBaslik": "^DİA",
+ "diaExe": "",
+ "olculdu": false,
+ "noktalar": {
+  "satirYuksekligi": null,
+  "dugmeAraligi": 7,
+  "sekmeAltSiniri": 90,
+  "favoriUstSiniri": 400,
+  "sekmeKapatSagdan": 10,
+  "listeTiklamaX": 300,
+  "listeSatirOrtasi": 11,
+  "kaydetKomsuAralik": 2,
+  "kaydetGenislik": 96,
+  "resimKutusuUst": 17,
+  "resimKutusuTiklama": 130
+ },
+ "olculecek": {
+  "unvanFiltre": "Cari Kart Listesi: İsim Ünvan sütununun filtre hücresinin ortası (başlığın altındaki sarı hücre)",
+  "unvanFiltreX": "otomatik: unvanFiltre ölçülünce o hücrenin sol kenarı yazılır",
+  "cariFiltreX": "Cari Kart Listesi: Cari sütununun filtre hücresi (ortası); hücrenin sol-sağ aralığı yazılır",
+  "digerFiltreX": "otomatik: 'python kesif.py filtreler' İsim Ünvan dışındaki bütün filtre hücrelerinin x ortalarını yazar",
+  "filtreTemizle": "Cari Kart Listesi: filtre satırının solundaki kırmızı çöp kutusu",
+  "ilkCariSatiri": "Cari Kart Listesi: sonuç tablosunun ilk satırı (bir cari aratıp ilk satırın ortasına)",
+  "satirYuksekligi": "otomatik: 'python kesif.py satir' ilk ve ikinci satırı ölçüp farkı yazar",
+  "faturaBtn": "Cari Kart Listesi: sol paneldeki Fatura düğmesi",
+  "satis": "Fatura menüsü açıkken: 2 Satış",
+  "perakende": "Satış menüsü açıkken: 1 Perakende Satış (2)",
+  "kalemKodu": "Fatura ekranı (SCF2201): kalem tablosunun ilk satırındaki Kodu hücresi",
+  "kalemDoviz": "Fatura ekranı: kalem tablosunun ilk satırındaki Döviz hücresi",
+  "digerSekme": "Fatura ekranı: '3 Diğer' sekme başlığı",
+  "indirimTuru": "Fatura ekranı, İndirim & Masraflar sekmesi: ilk satırın Türü hücresi",
+  "gToplamiEsitle": "Türü listesi açıkken: 'G.Toplamı Eşitle' seçeneği",
+  "indirimDovizTL": "Değer yazılıp Tab'a basınca açılan Döviz listesinde: TL",
+  "gonderimTarihi": "Fatura ekranı, 3 Diğer sekmesi: Gönderim Tarihi alanı",
+  "kargoAlani": "otomatik: 3 Diğer sekmesinde Kargo Firması alanına gelip ölçünce alanın sol üst köşesi yazılır",
+  "kargoDegerNoktasi": "3 Diğer sekmesi: Kargo Firması alanının içi (yazının olduğu yer)",
+  "beden": "'python kesif.py beden': beden penceresi (SCF2010) açıkken 7/S ve 8/M hücreleri; bedenIlkSutun, bedenSutunAraligi, bedenSatir yazılır"
+ },
+ "mac": {
+  "unvanFiltre": [380, 175], "faturaBtn": [94, 526], "satis": [94, 593], "perakende": [250, 593], "kalemKodu": [120, 452],
+  "digerSekme": [222, 150], "ilkCariSatiri": [329, 216], "cariFiltreX": [490, 520], "unvanFiltreX": 285, "filtreTemizle": [150, 174],
+  "kalemDoviz": [447, 454], "satirYuksekligi": 23,
+  "digerFiltreX": [172, 215, 510, 560, 688, 917, 1017, 1052, 1211, 1311, 1411, 1491, 1571],
+  "indirimTuru": [195, 818], "gToplamiEsitle": [188, 926], "indirimDovizTL": [342, 851], "gonderimTarihi": [1090, 329],
+  "kargoAlani": [990, 295], "kargoDegerNoktasi": [1050, 306], "bedenIlkSutun": 252, "bedenSutunAraligi": 75, "bedenSatir": 133
+ }
+}
