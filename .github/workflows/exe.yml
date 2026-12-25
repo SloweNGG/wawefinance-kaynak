@@ -25,6 +25,7 @@ jobs:
       SURUM: ${{ inputs.surum }}
       ACIKLAMA: ${{ inputs.aciklama }}
       GH_TOKEN: ${{ github.token }}
+      EXE_DEPO: SloweNGG/wawefinance-exe
       PYTHONUTF8: '1'
     defaults:
       run:
@@ -37,6 +38,19 @@ jobs:
           if ($env:SURUM -notmatch '^\d+\.\d+\.\d+$') { throw "Sürüm 1.0.2 biçiminde olmalı" }
           $son = gh release list --repo $env:GITHUB_REPOSITORY --limit 50 --json tagName --jq '.[].tagName'
           foreach ($s in $son) { if ($s -match '^v(\d+\.\d+\.\d+)$' -and [version]$Matches[1] -ge [version]$env:SURUM) { throw "Yeni sürüm $s sürümünden büyük olmalı" } }
+
+      # Hazır sürüm ayrı depoya konur; anahtar eksikse 25 dakika derlemeden önce burada durur
+      - name: EXE deposuna erişimi denetle
+        env:
+          GH_TOKEN: ${{ secrets.EXE_DEPO_ANAHTARI }}
+        run: |
+          if (-not $env:GH_TOKEN) { throw "EXE_DEPO_ANAHTARI eksik (Settings > Secrets and variables > Actions)" }
+          # generate-notes yazma izni ister ama hiçbir şey oluşturmaz
+          gh api -X POST "repos/$env:EXE_DEPO/releases/generate-notes" -f tag_name="v$env:SURUM" --silent
+          if ($LASTEXITCODE) { throw "EXE_DEPO_ANAHTARI $env:EXE_DEPO deposuna yazamıyor" }
+          gh release view "v$env:SURUM" --repo $env:EXE_DEPO *> $null
+          if ($LASTEXITCODE -eq 0) { throw "EXE deposunda v$env:SURUM zaten var" }
+          exit 0
 
       - uses: actions/setup-python@v5
         with:
@@ -63,3 +77,11 @@ jobs:
           $not = if ($env:ACIKLAMA) { $env:ACIKLAMA } else { "WaweFinance $env:SURUM" }
           gh release create "v$env:SURUM" WaweFinance.zip WaweFinance.zip.sha256 --repo $env:GITHUB_REPOSITORY --target $env:GITHUB_SHA --title "WaweFinance $env:SURUM" --notes $not
           if ($LASTEXITCODE) { throw "Sürüm yayınlanamadı" }
+
+      - name: EXE deposunda yayınla
+        env:
+          GH_TOKEN: ${{ secrets.EXE_DEPO_ANAHTARI }}
+        run: |
+          $not = if ($env:ACIKLAMA) { $env:ACIKLAMA } else { "WaweFinance $env:SURUM" }
+          gh release create "v$env:SURUM" WaweFinance.zip WaweFinance.zip.sha256 --repo $env:EXE_DEPO --title "WaweFinance $env:SURUM" --notes $not
+          if ($LASTEXITCODE) { throw "EXE deposunda yayınlanamadı" }

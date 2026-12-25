@@ -19,7 +19,7 @@ import zipfile
 import ortak
 from surum import SURUM
 
-DEPO = 'SloweNGG/wawefinance-kaynak'
+DEPO = 'SloweNGG/wawefinance-exe'      # yalnız hazır sürümler; kaynak kod ayrı depoda (25.12.2026)
 API = 'https://api.github.com/repos/' + DEPO
 EXE_ADI = 'WaweFinance.exe'
 ARA = 6 * 3600          # yeni sürüme kaç saniyede bir bakılır
@@ -70,7 +70,7 @@ def _ac(url, tur='application/vnd.github+json', sure=20, bas=None):
         if e.code == 401:
             ortak.hata('GitHub anahtarı kabul edilmedi (süresi dolmuş olabilir). Yenisini oluşturup yeniden girin.')
         if e.code in (403, 404):
-            ortak.hata('Güncelleme okunamadı (%s): henüz sürüm yok ya da anahtarın bu depoyu okuma izni yok.' % e.code)
+            ortak.hata('Güncelleme okunamadı (%s): girilen GitHub anahtarı wawefinance-exe deposunu okuyamıyor ya da orada henüz sürüm yok.' % e.code)
         if bas is not None and e.code >= 500:
             raise
         ortak.hata('GitHub hatası: %s' % e.code)

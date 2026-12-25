@@ -574,7 +574,7 @@ PAZAR_AYAR = {
         {'hesap': 'anahtar', 'baslik': 'Appwrite API anahtarı (dia-fatura projesi; Mac\'teki uygulamanın kullandığı anahtar):', 'gizli': True}]},
     # 24.12.2026: EXE'nin kendini güncellemesi (guncelle.py); yalnız okuma yetkili anahtar yeter
     'gh': {'servis': GH_SERVIS, 'ad': 'Güncelleme', 'alanlar': [
-        {'hesap': 'anahtar', 'baslik': 'GitHub anahtarı (yalnız wawefinance-kaynak deposu, Contents: Read-only):', 'gizli': True}]},
+        {'hesap': 'anahtar', 'baslik': 'GitHub anahtarı (yalnız wawefinance-exe deposu, Contents: Read-only):', 'gizli': True}]},
     # 01.12.2026 (kullanıcı: "telefonuma bildirim gelsin"): kesim olayları Telegram botuyla telefona gönderilir
     'tg': {'servis': 'DIA Fatura Telegram', 'ad': 'Telegram bildirimleri', 'alanlar': [
         {'hesap': 'botToken', 'baslik': "Telegram bot anahtarı (Telegram'da @BotFather → /newbot sonunda verilen, 123456:ABC... "
