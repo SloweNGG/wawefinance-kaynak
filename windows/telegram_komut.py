@@ -634,7 +634,7 @@ def _closepc():
         ortak.log.yaz()
     except Exception:
         pass
-    r = subprocess.run(['shutdown', '/s', '/f', '/t', '0'], capture_output=True, creationflags=0x08000000)
+    r = subprocess.run(['shutdown', '/s', '/f', '/t', '0'], stdin=subprocess.DEVNULL, capture_output=True, creationflags=0x08000000)
     if r.returncode != 0:
         yaz('Kapatılamadı: %s' % (r.stderr or r.stdout or b'').decode('utf-8', 'replace')[:200])
 
@@ -704,7 +704,7 @@ def _isle(metin):
     elif k == 'closepc':
         _closepc()
     elif k == 'iptal':
-        r = subprocess.run(['shutdown', '/a'], capture_output=True, creationflags=0x08000000)
+        r = subprocess.run(['shutdown', '/a'], stdin=subprocess.DEVNULL, capture_output=True, creationflags=0x08000000)
         yaz('✅ Kapatma iptal edildi.' if r.returncode == 0 else 'Bekleyen bir kapatma yok.')
     else:
         yaz('Bu komutu tanımıyorum.', [[('🏠 Menü', 'm:menu'), ('❓ Yardım', 'm:yardim')]])

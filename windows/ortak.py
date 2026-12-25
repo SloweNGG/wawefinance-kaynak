@@ -682,7 +682,7 @@ def betik_calistir(betik, args, sure, bekle_cb=None):
     os.close(fd)
     try:
         with open(cikis, 'wb') as f:
-            p = subprocess.Popen([_python(), os.path.join(PROGRAM, betik)] + list(args), stdout=f, stderr=subprocess.DEVNULL,
+            p = subprocess.Popen([_python(), os.path.join(PROGRAM, betik)] + list(args), stdin=subprocess.DEVNULL, stdout=f, stderr=subprocess.DEVNULL,
                                  env=_ortam(), **_gizli())
             son = time.time() + sure
             while p.poll() is None:
@@ -732,7 +732,7 @@ def appwrite_gonder():
         if AW['gorev'] and AW['gorev'].poll() is None:
             return
         AW['son'] = time.time()
-        AW['gorev'] = subprocess.Popen([_python(), os.path.join(PROGRAM, 'appwrite_gonder.py')], stdout=subprocess.DEVNULL,
+        AW['gorev'] = subprocess.Popen([_python(), os.path.join(PROGRAM, 'appwrite_gonder.py')], stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL,
                                        stderr=subprocess.DEVNULL, env=_ortam(), **_gizli())
     except Exception:
         pass
@@ -1296,7 +1296,7 @@ def rapor_ciktisi(r, pdf_yol):
     try:
         subprocess.run([edge, '--headless', '--disable-gpu', '--no-first-run', '--no-pdf-header-footer',
                         '--user-data-dir=' + profil, '--print-to-pdf=' + pdf_yol, url],
-                       stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=60, **_gizli())
+                       stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=60, **_gizli())
     except subprocess.TimeoutExpired:
         hata('PDF 60 sn\'de oluşmadı; tekrar deneyin')
     if not os.path.exists(pdf_yol):
