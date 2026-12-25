@@ -43,6 +43,16 @@ KLASOR = _klasor()
 MASAUSTU = _masaustu()
 os.makedirs(KLASOR, exist_ok=True)
 
+# Şifre kasası burada, iş parçacıkları başlamadan bir kez seçilir. Yoksa ilk okuyan iş parçacıkları kurulu paketleri aynı anda
+# tarıyor; EXE'de bu, açılışta çökmeye yol açtı (25.12.2026). Seçilemezse keyring eskisi gibi kendisi bulur.
+if WINDOWS:
+    try:
+        import keyring
+        from keyring.backends.Windows import WinVaultKeyring
+        keyring.set_keyring(WinVaultKeyring())
+    except Exception:
+        pass
+
 # Kaydın yapıldığı bilgisayar (sitede görünüyor). Alan adı Mac'ten kalma: "macKullanici" = bilgisayardaki kullanıcı adı.
 BILGISAYAR = platform.node() or ''
 
